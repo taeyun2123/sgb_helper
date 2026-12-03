@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>생기부 도우미 지침 만들기 · 클로드 프로젝트용</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#f6f5f1; --card:#ffffff; --ink:#1f1e1b; --sub:#6b6860; --line:#e4e1d8;
+    --accent:#c4623a; --accent-soft:#f6e6dd; --ok:#2f7d4f; --ok-soft:#e3f1e8;
+    --warn:#b5401f; --warn-soft:#fbe4dc; --mid:#9a6a00; --mid-soft:#fbf1d6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    line-height:1.6;font-size:16px}
+  header{max-width:880px;margin:0 auto;padding:40px 20px 8px}
+  header .tag{display:inline-block;font-size:13px;font-weight:600;color:var(--accent);
+    background:var(--accent-soft);padding:3px 10px;border-radius:999px}
+  header h1{font-size:28px;margin:12px 0 6px;letter-spacing:-0.02em}
+  header p{color:var(--sub);margin:0}
+  nav.steps{max-width:880px;margin:18px auto 0;padding:0 20px;display:flex;gap:8px;flex-wrap:wrap}
+  nav.steps a{font-size:14px;text-decoration:none;color:var(--ink);background:var(--card);
+    border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+  nav.steps a:hover{border-color:var(--accent);color:var(--accent)}
+  main{max-width:880px;margin:0 auto;padding:12px 20px 60px}
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:24px;margin-top:18px}
+  section.card h2{font-size:20px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+  .num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;
+    border-radius:50%;background:var(--accent);color:#fff;font-size:14px;font-weight:700;flex:none}
+  .desc{color:var(--sub);font-size:14px;margin:0 0 16px}
+  .field{margin-top:18px}
+  .field > label.lbl{display:block;font-weight:600;margin-bottom:6px}
+  .opt{font-weight:400;color:var(--sub);font-size:13px;margin-left:6px}
+  .hint{font-size:13px;color:var(--sub);margin-top:6px}
+  input[type=text],input[type=number],textarea,select{
+    width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+    background:#fff;color:var(--ink)}
+  input:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+  textarea{resize:vertical}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{position:relative}
+  .chip input{position:absolute;opacity:0;pointer-events:none}
+  .chip span{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:10px;
+    cursor:pointer;background:#fff;font-size:15px}
+  .chip input:checked + span{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .chip input:focus-visible + span{outline:2px solid var(--accent)}
+  .chip small{display:block;font-weight:400;font-size:12px;color:var(--sub)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:640px){.row2{grid-template-columns:1fr} header h1{font-size:23px}}
+  .numbox{display:flex;align-items:center;gap:8px}
+  .numbox input{max-width:120px}
+  .err{color:var(--warn);font-size:13px;margin-top:6px;min-height:0}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  button{font:inherit;font-size:15px;font-weight:600;padding:9px 16px;border-radius:10px;cursor:pointer;
+    border:1px solid var(--line);background:#fff;color:var(--ink)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button:hover{filter:brightness(0.96)}
+  pre.out{white-space:pre-wrap;word-break:keep-all;background:#faf9f6;border:1px solid var(--line);
+    border-radius:10px;padding:16px;font-family:inherit;font-size:14px;max-height:460px;overflow:auto;margin:0}
+  .meta{font-size:13px;color:var(--sub);margin-top:8px}
+  ol.guide{margin:0;padding-left:0;list-style:none;counter-reset:g}
+  ol.guide li{counter-increment:g;position:relative;padding:12px 0 12px 44px;border-top:1px solid var(--line)}
+  ol.guide li:first-child{border-top:none}
+  ol.guide li::before{content:counter(g);position:absolute;left:0;top:12px;width:30px;height:30px;border-radius:8px;
+    background:var(--accent-soft);color:var(--accent);font-weight:700;display:flex;align-items:center;justify-content:center}
+  ol.guide b{display:block}
+  .note{background:var(--mid-soft);border-radius:10px;padding:12px 14px;font-size:14px;margin-top:14px}
+  .tabs{display:flex;gap:6px;margin-bottom:10px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+  @media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+  .stat .k{font-size:12px;color:var(--sub)}
+  .stat .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+  .bar{height:10px;background:#eeece6;border-radius:999px;overflow:hidden;margin-top:12px}
+  .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+  .verdict{margin-top:10px;font-weight:600;padding:10px 12px;border-radius:10px}
+  .verdict.ok{background:var(--ok-soft);color:var(--ok)}
+  .verdict.mid{background:var(--mid-soft);color:var(--mid)}
+  .verdict.bad{background:var(--warn-soft);color:var(--warn)}
+  .flags{margin-top:10px;font-size:14px}
+  .flags mark{background:var(--warn-soft);color:var(--warn);padding:1px 6px;border-radius:6px;margin-right:4px}
+  footer{max-width:880px;margin:0 auto;padding:0 20px 40px;color:var(--sub);font-size:13px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;
+    background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;transition:.25s;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="tag" id="topTag">2026 학교생활기록부 기재요령 반영 · 중학교·고등학교</span>
+  <h1>생기부 도우미 지침 만들기</h1>
+  <p>몇 가지만 고르면 클로드 프로젝트에 붙여 넣을 지침이 완성됩니다. 과세특과 행동특성 및 종합의견을 지원합니다.</p>
+</header>
+
+<nav class="steps" aria-label="단계 바로가기">
+  <a href="#s1">① 설정</a>
+  <a href="#s2">② 지침 복사</a>
+  <a href="#s3">③ 프로젝트에 붙여 넣기</a>
+  <a href="#s4">④ 관찰 기록 입력 양식</a>
+  <a href="#s5">⑤ 글자수·바이트 검사</a>
+</nav>
+
+<main>
+
+<!-- 1. 설정 -->
+<section class="card" id="s1">
+  <h2><span class="num">1</span>설정</h2>
+  <p class="desc">입력하는 대로 아래 지침이 바로 바뀝니다. 학생 정보는 여기에 넣지 않습니다.</p>
+
+  <div class="field">
+    <label class="lbl">학교급</label>
+    <div class="chips" role="radiogroup">
+      <label class="chip"><input type="radio" name="level" value="middle"><span>중학교</span></label>
+      <label class="chip"><input type="radio" name="level" value="high" checked><span>고등학교</span></label>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">작성 항목</label>
+    <div class="chips">
+      <label class="chip"><input type="checkbox" id="itemGwa" checked><span>교과 세부능력 및 특기사항<small>과세특 · 최대 500자</small></span></label>
+      <label class="chip"><input type="checkbox" id="itemHaeng"><span>행동특성 및 종합의견<small>행특 · 최대 300자</small></span></label>
+    </div>
+    <div class="err" id="itemErr"></div>
+  </div>
+
+  <div id="gwaFields">
+    <div class="field">
+      <label class="lbl" for="subject">과목명</label>
+      <input type="text" id="subject" placeholder="예: 공통영어1">
+      <div class="hint" id="commonHint">고1·고2 공통과목(공통국어·공통수학·공통영어·통합사회·통합과학·한국사·과학탐구실험)은 1·2를 합산해 500자 이내로 씁니다. 지침에 자동으로 반영됩니다.</div>
+    </div>
+    <div class="field">
+      <label class="lbl" for="standards">성취기준 <span class="opt">선택 · 비워 두어도 됩니다</span></label>
+      <textarea id="standards" rows="4" placeholder="예: [10공영1-01-01] 일상생활이나 친숙한 일반적 주제에 관한 말이나 대화를 듣고 세부 정보를 파악할 수 있다."></textarea>
+      <div class="hint">넣으면 지침에 함께 들어가고, 비워 두면 대화 중에 필요할 때 입력하도록 안내됩니다. 너무 많이 넣으면 지침이 길어져 무료 계정 사용량을 빨리 씁니다. 이번 학기에 실제로 평가한 성취기준만 넣는 것을 권장합니다.</div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">목표 분량</label>
+    <div class="row2">
+      <div id="gwaLenBox">
+        <div class="numbox"><span>과세특</span><input type="number" id="gwaLen" value="350" min="50" max="500" step="10"><span>자</span></div>
+        <div class="err" id="gwaLenErr"></div>
+      </div>
+      <div id="haengLenBox">
+        <div class="numbox"><span>행특</span><input type="number" id="haengLen" value="200" min="50" max="300" step="10"><span>자</span></div>
+        <div class="err" id="haengLenErr"></div>
+      </div>
+    </div>
+    <div class="hint">기본값은 상한의 약 70% 수준입니다. 관찰 기록이 적으면 AI가 더 짧게 쓰도록 지침에 들어 있습니다.</div>
+  </div>
+
+  <div class="field">
+    <label class="lbl">문체</label>
+    <div class="chips" role="radiogroup">
+      <label class="chip"><input type="radio" name="tone" value="plain"><span>담백<small>사실 중심, 수식어 최소</small></span></label>
+      <label class="chip"><input type="radio" name="tone" value="balanced" checked><span>균형<small>사실과 평가를 고르게</small></span></label>
+      <label class="chip"><input type="radio" name="tone" value="rich"><span>풍부<small>장면 묘사를 늘리되 과장 없이</small></span></label>
+    </div>
+  </div>
+</section>
+
+<!-- 2. 지침 -->
+<section class="card" id="s2">
+  <h2><span class="num">2</span>완성된 지침 복사하기</h2>
+  <p class="desc">아래 내용을 통째로 복사해 클로드 프로젝트의 지침 칸에 붙여 넣으세요.</p>
+  <pre class="out" id="promptOut"></pre>
+  <div class="meta" id="promptMeta"></div>
+  <div class="btns">
+    <button class="primary" id="copyPrompt">지침 복사</button>
+    <button id="savePrompt">TXT로 저장</button>
+  </div>
+</section>
+
+<!-- 3. 안내 -->
+<section class="card" id="s3">
+  <h2><span class="num">3</span>클로드 프로젝트에 붙여 넣는 법</h2>
+  <p class="desc">claude.ai에 로그인한 상태에서 진행합니다.</p>
+  <ol class="guide">
+    <li><b>프로젝트 만들기</b>왼쪽 메뉴에서 <strong>프로젝트</strong>로 들어가 새 프로젝트를 만들고, 이름을 정합니다. 예: “영어 과세특 도우미”</li>
+    <li><b>지침 붙여 넣기</b>프로젝트 화면의 <strong>지침(Instructions)</strong> 칸을 열고 ②에서 복사한 내용을 붙여 넣은 뒤 저장합니다.</li>
+    <li><b>프로젝트 안에서 대화 시작</b>프로젝트 화면에서 새 대화를 시작하고, ④의 양식대로 학생 한 명의 관찰 기록을 붙여 넣습니다. 학생 한 명마다 새 대화를 여는 것이 가장 정확합니다.</li>
+  </ol>
+  <div class="note"><strong>꼭 확인하세요.</strong> 결과물은 초안입니다. 근거 대응표와 ‘교사 확인 필요’ 항목을 보고 사실을 확인한 뒤, ⑤ 검사기로 글자수를 확인하고 직접 고쳐서 입력하세요. 학생 이름 대신 번호를 쓰는 것을 권장합니다.</div>
+</section>
+
+<!-- 4. 입력 양식 -->
+<section class="card" id="s4">
+  <h2><span class="num">4</span>관찰 기록 입력 양식</h2>
+  <p class="desc">프로젝트 대화창에 이 양식을 채워 붙여 넣습니다. ①에서 고른 항목에 맞춰 바뀝니다.</p>
+  <div class="tabs">
+    <button id="tabBlank" class="primary">빈 양식</button>
+    <button id="tabSample">작성 예시</button>
+  </div>
+  <pre class="out" id="formOut"></pre>
+  <div class="btns"><button id="copyForm">양식 복사</button></div>
+</section>
+
+<!-- 5. 검사기 -->
+<section class="card" id="s5">
+  <h2><span class="num">5</span>글자수·바이트 검사기</h2>
+  <p class="desc">AI는 글자수를 정확히 세지 못합니다. 나이스에 입력하기 전에 여기서 확인하세요. 입력한 글은 이 브라우저 밖으로 전송되지 않습니다.</p>
+  <div class="tabs" role="radiogroup">
+    <label class="chip"><input type="radio" name="chk" value="gwa" checked><span>과세특 500자 / 1,500바이트</span></label>
+    <label class="chip"><input type="radio" name="chk" value="haeng"><span>행특 300자 / 900바이트</span></label>
+  </div>
+  <textarea id="chkText" rows="7" placeholder="AI가 쓴 초안을 고친 뒤 여기에 붙여 넣으세요."></textarea>
+  <div class="stats">
+    <div class="stat"><div class="k">글자수(공백 포함)</div><div class="v" id="cAll">0</div></div>
+    <div class="stat"><div class="k">글자수(공백 제외)</div><div class="v" id="cNoSp">0</div></div>
+    <div class="stat"><div class="k">바이트</div><div class="v" id="cByte">0</div></div>
+    <div class="stat"><div class="k">남은 바이트</div><div class="v" id="cLeft">1500</div></div>
+  </div>
+  <div class="bar"><i id="cBar"></i></div>
+  <div class="verdict ok" id="cVerdict">글을 붙여 넣으면 결과가 표시됩니다.</div>
+  <div class="flags" id="cFlags"></div>
+  <div class="hint">바이트 계산: 한글 3바이트, 영문·숫자·공백·기호·줄바꿈 1바이트. 최종 기준은 나이스 화면입니다.</div>
+</section>
+
+</main>
+
+<footer>
+  2026학년도 학교생활기록부 기재요령(중학교·고등학교)을 바탕으로 만들었습니다. 기재요령이 바뀌면 지침도 고쳐야 합니다. 이 페이지는 입력값을 서버로 보내지 않으며, 설정은 이 브라우저에만 저장됩니다.
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const MAX = {gwa:{ch:500,by:1500}, haeng:{ch:300,by:900}};
+  const TONES = {
+    plain:'담백 — 관찰한 사실을 중심으로 쓰고 수식어는 최소화한다.',
+    balanced:'균형 — 관찰한 사실과 그에 대한 교사의 평가를 고르게 담는다.',
+    rich:'풍부 — 구체적인 수업 장면과 학생의 행동 묘사를 늘린다. 단, 근거 없는 과장이나 최상급 표현은 쓰지 않는다.'
+  };
+  const STORE = 'sgb-helper-settings-v1';
+  let formMode = 'blank';
+
+  // ---------- 상태 ----------
+  function readState(){
+    const tone = document.querySelector('input[name=tone]:checked');
+    const lv = document.querySelector('input[name=level]:checked');
+    return {
+      level: lv ? lv.value : 'high',
+      gwa: $('itemGwa').checked,
+      haeng: $('itemHaeng').checked,
+      subject: $('subject').value.trim(),
+      standards: $('standards').value.trim(),
+      gwaLen: parseInt($('gwaLen').value,10),
+      haengLen: parseInt($('haengLen').value,10),
+      tone: tone ? tone.value : 'balanced'
+    };
+  }
+  function save(){
+    try{ localStorage.setItem(STORE, JSON.stringify(readState())); }catch(e){}
+  }
+  function load(){
+    try{
+      const s = JSON.parse(localStorage.getItem(STORE) || 'null');
+      if(!s) return;
+      $('itemGwa').checked = !!s.gwa; $('itemHaeng').checked = !!s.haeng;
+      $('subject').value = s.subject || ''; $('standards').value = s.standards || '';
+      if(s.gwaLen) $('gwaLen').value = s.gwaLen;
+      if(s.haengLen) $('haengLen').value = s.haengLen;
+      const t = document.querySelector('input[name=tone][value="'+s.tone+'"]'); if(t) t.checked = true;
+      const lv = document.querySelector('input[name=level][value="'+s.level+'"]'); if(lv) lv.checked = true;
+    }catch(e){}
+  }
+
+  function clampLen(v, max, errEl, label){
+    if(isNaN(v)){ errEl.textContent = label+' 목표 분량을 숫자로 입력하세요.'; return Math.round(max*0.7); }
+    if(v > max){ errEl.textContent = '상한 '+max+'자를 넘을 수 없어 '+max+'자로 적용합니다. 상한에 딱 맞추면 바이트 초과가 잦으니 여유를 두세요.'; return max; }
+    if(v < 50){ errEl.textContent = '50자 미만은 너무 짧아 50자로 적용합니다.'; return 50; }
+    errEl.textContent = ''; return v;
+  }
+
+  const COMMON = ['공통국어','공통수학','공통영어','통합사회','통합과학','한국사','과학탐구실험'];
+  function isCommon(name){
+    const n = (name||'').replace(/\s/g,'');
+    return COMMON.some(c => n.startsWith(c));
+  }
+  const PH = {
+    middle:{subject:'예: 영어', std:'예: [9영01-01] 친숙한 일반적 주제에 관한 말이나 대화의 세부 정보를 파악한다.', sample:'영어'},
+    high:{subject:'예: 공통영어1', std:'예: [10공영1-01-01] 일상생활이나 친숙한 일반적 주제에 관한 말이나 대화를 듣고 세부 정보를 파악할 수 있다.', sample:'공통영어1'}
+  };
+
+  // ---------- 지침 조립 ----------
+  function buildPrompt(s){
+    const subj = s.subject || '담당 과목';
+    const lvName = s.level === 'middle' ? '중학교' : '고등학교';
+    const L = [];
+    let roleWho;
+    if(s.gwa && s.haeng) roleWho = lvName+' '+subj+' 교사(담임 업무 포함)';
+    else if(s.gwa) roleWho = lvName+' '+subj+' 교사';
+    else roleWho = lvName+' 담임교사';
+    const items = [];
+    if(s.gwa) items.push('교과 세부능력 및 특기사항('+subj+')');
+    if(s.haeng) items.push('행동특성 및 종합의견');
+
+    L.push('# 역할');
+    L.push('너는 '+roleWho+'의 학교생활기록부 초안 작성을 돕는 보조자다.');
+    L.push('담당 항목: '+items.join(', '));
+    L.push('최종 판단과 입력은 교사가 하며, 너의 결과물은 항상 \'검토용 초안\'이다.');
+    L.push('');
+    L.push('# 작업 방식');
+    L.push('1. 교사가 학생 한 명의 관찰 기록(누가기록, 수행평가 결과 요약, 메모)을 붙여 넣는다. 어느 항목의 초안인지 표시가 없으면 먼저 묻는다.');
+    L.push('2. 근거가 부족하거나 모호하면 초안을 쓰기 전에 최대 3개까지 질문한다.');
+    L.push('3. 초안을 쓰고, 아래 \'출력 형식\'에 맞춰 제시한다.');
+    L.push('4. 교사가 수정을 요청하면 그 부분만 고친다.');
+    L.push('');
+    L.push('# 공통 기재 원칙 (2026 학교생활기록부 기재요령('+lvName+') 기준)');
+    L.push('- 교사가 준 관찰 기록에 있는 사실만 쓴다. 없는 활동·성과·성격을 지어내지 않는다.');
+    L.push('- 근거 없는 최상급·과장 표현(탁월함, 최고 수준, 완벽하게 등)을 쓰지 않는다.');
+    L.push('- 문장은 \'~함\', \'~임\', \'~보임\' 같은 명사형으로 끝낸다.');
+    L.push('- 학생 이름, 학교명, 교외 수상, 공인어학시험 점수, 부모의 직업·사회경제적 지위, 사교육 관련 내용은 넣지 않는다.');
+    L.push('- 같은 반 학생들 사이에서 문장이 비슷해지지 않도록 관찰 기록의 구체적 장면을 살려 개별화한다.');
+    L.push('- 줄바꿈 없이 한 문단으로 쓴다.');
+
+    if(s.gwa){
+      L.push('');
+      L.push('# 교과 세부능력 및 특기사항');
+      L.push('- 수업과 수행평가에서 관찰된 내용을 근거로 쓴다.');
+      L.push('- 중심 내용: 성취기준에 비춘 성취수준의 특성 / 학습활동 참여도 / 자기주도적 학습을 통한 변화와 성장');
+      if(s.standards){
+        L.push('- 아래 성취기준과 연결해 서술하되, 성취기준 문장을 그대로 옮기지 않는다. 관찰 기록에 근거가 없는 성취기준은 억지로 연결하지 않는다.');
+      }else{
+        L.push('- 교사가 대화 중에 성취기준을 주면 그와 연결해 서술하되, 성취기준 문장을 그대로 옮기지 않는다.');
+      }
+      L.push('- 분량: 약 '+s.gwaLen+'자. 관찰 기록이 적으면 더 짧게 쓴다. 절대 500자(1,500바이트)를 넘기지 않는다.');
+      if(s.level === 'high' && isCommon(s.subject)){
+        L.push('- 이 과목은 고1·고2 공통과목이므로 1·2를 합산해 500자 이내로 쓴다. 교사가 한 학기 분량만 요청하면 나머지 학기 분량을 남겨 두도록 더 짧게 쓴다.');
+      }
+      if(s.standards){
+        L.push('');
+        L.push('## 이 과목의 성취기준 (참고)');
+        s.standards.split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(x=>L.push('- '+x.replace(/^[-•·]\s*/,'')));
+      }
+    }
+
+    if(s.haeng){
+      L.push('');
+      L.push('# 행동특성 및 종합의견');
+      L.push('- 학교생활 전반에서 관찰된 행동 사례를 근거로 인성·태도·성장을 종합적으로 쓴다.');
+      L.push('- 교사가 성향 키워드를 주면 그 키워드는 서술의 초점으로만 쓰고, 반드시 관찰 사례로 뒷받침한다. 사례가 없는 키워드는 쓰지 않는다.');
+      L.push('- 부정적 행동특성은 교사가 날짜와 구체적 사실이 담긴 누가기록을 제공한 경우에만 쓴다. 그렇지 않으면 쓰지 말고 교사에게 확인을 요청한다.');
+      L.push('- 분량: 약 '+s.haengLen+'자. 관찰 기록이 적으면 더 짧게 쓴다. 절대 300자(900바이트)를 넘기지 않는다.');
+    }
+
+    L.push('');
+    L.push('# 문체');
+    L.push(TONES[s.tone]);
+    L.push('');
+    L.push('# 출력 형식');
+    L.push('[초안]');
+    L.push('(본문)');
+    L.push('');
+    L.push('[근거 대응표]');
+    L.push('- 초안의 각 문장이 관찰 기록의 어느 부분에서 나왔는지 짧게 표시');
+    L.push('');
+    L.push('[교사 확인 필요]');
+    L.push('- 추측이 섞였거나 사실 확인이 필요한 부분 (없으면 \'없음\')');
+    L.push('');
+    L.push('※ 글자수는 대략치이므로 나이스 입력 전 검사기로 반드시 확인할 것.');
+    return L.join('\n');
+  }
+
+  // ---------- 입력 양식 ----------
+  function buildForm(s, mode){
+    const L = [];
+    const both = s.gwa && s.haeng;
+    if(mode === 'blank'){
+      L.push('[학생] 번호만 (이름은 쓰지 않기)');
+      if(both) L.push('[작성할 항목] 과세특 / 행특 중 하나');
+      L.push('');
+      L.push('[관찰 기록] 날짜 | 활동 | 관찰한 사실');
+      L.push('- ');
+      L.push('- ');
+      L.push('- ');
+      if(s.gwa){
+        L.push('');
+        L.push('[수행평가 결과 요약] (과세특)');
+        L.push('- ');
+        L.push('');
+        L.push('[관련 성취기준] (선택)');
+        L.push('- ');
+      }
+      if(s.haeng){
+        L.push('');
+        L.push('[성향 키워드] (행특 · 선택 · 2~3개, 관찰 기록으로 뒷받침되는 것만)');
+        L.push('- ');
+      }
+      L.push('');
+      L.push('[이번에 강조하고 싶은 점] (선택)');
+      L.push('- ');
+    }else{
+      const subj = s.subject || PH[s.level].sample;
+      if(s.gwa){
+        L.push('[학생] 12번');
+        if(both) L.push('[작성할 항목] 과세특');
+        L.push('');
+        L.push('[관찰 기록] 날짜 | 활동 | 관찰한 사실');
+        L.push('- 4/8 | '+subj+' 모둠 토의 | 기후 변화 기사 요약 때 모둠원이 놓친 수치를 짚어 주고 출처를 다시 확인하자고 제안함');
+        L.push('- 5/20 | 발표 수행평가 | 첫 발표에서 원고를 읽는 데 그쳤으나, 피드백 후 핵심어 카드만 보고 발표하도록 바꿈');
+        L.push('- 6/12 | 글쓰기 | 초안의 주장-근거 연결이 약하다는 동료 피드백을 받아 근거 문단을 두 번 고쳐 씀');
+        L.push('');
+        L.push('[수행평가 결과 요약]');
+        L.push('- 발표: 1차 대비 2차에서 전달력 항목 향상');
+        L.push('- 글쓰기: 근거 제시 항목 우수, 어휘 다양성은 보통');
+        L.push('');
+        L.push('[이번에 강조하고 싶은 점]');
+        L.push('- 피드백을 받아 스스로 고쳐 나간 과정');
+      }
+      if(s.haeng){
+        if(s.gwa){ L.push(''); L.push('────────── 행특 예시 ──────────'); L.push(''); }
+        L.push('[학생] 7번');
+        if(both) L.push('[작성할 항목] 행특');
+        L.push('');
+        L.push('[관찰 기록] 날짜 | 활동 | 관찰한 사실');
+        L.push('- 3/15 | 학급 환경 정리 | 맡은 구역이 아닌데도 분리수거함 정리를 자원해 한 달간 이어 감');
+        L.push('- 6/3 | 체육대회 준비 | 의견이 갈린 반 회의에서 양쪽 의견을 정리해 칠판에 적고 투표를 제안함');
+        L.push('- 10/22 | 상담 | 진로 고민을 나누며 스스로 공부 계획표를 만들어 옴');
+        L.push('');
+        L.push('[성향 키워드]');
+        L.push('- 책임감, 조정 능력');
+      }
+    }
+    return L.join('\n');
+  }
+
+  // ---------- 화면 갱신 ----------
+  function render(){
+    const raw = readState();
+    $('subject').placeholder = PH[raw.level].subject;
+    $('standards').placeholder = PH[raw.level].std;
+    $('commonHint').classList.toggle('hidden', raw.level !== 'high');
+    $('gwaFields').classList.toggle('hidden', !raw.gwa);
+    $('gwaLenBox').classList.toggle('hidden', !raw.gwa);
+    $('haengLenBox').classList.toggle('hidden', !raw.haeng);
+    if(!raw.gwa && !raw.haeng){
+      $('itemErr').textContent = '작성 항목을 하나 이상 고르세요.';
+      $('promptOut').textContent = '작성 항목을 하나 이상 고르면 지침이 만들어집니다.';
+      $('promptMeta').textContent = '';
+      $('formOut').textContent = '';
+      return;
+    }
+    $('itemErr').textContent = '';
+    const s = Object.assign({}, raw, {
+      gwaLen: clampLen(raw.gwaLen, 500, $('gwaLenErr'), '과세특'),
+      haengLen: clampLen(raw.haengLen, 300, $('haengLenErr'), '행특')
+    });
+    const p = buildPrompt(s);
+    $('promptOut').textContent = p;
+    let meta = '지침 길이: ' + p.length.toLocaleString() + '자';
+    if(p.length > 4000) meta += ' · 성취기준이 많아 지침이 깁니다. 무료 계정이라면 꼭 필요한 성취기준만 남기세요.';
+    $('promptMeta').textContent = meta;
+    $('formOut').textContent = buildForm(s, formMode);
+    save();
+  }
+
+  // ---------- 복사·저장 ----------
+  function toast(msg){
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('show'), 1800);
+  }
+  function copyText(text, okMsg){
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try{ ok = document.execCommand('copy'); }catch(e){}
+      document.body.removeChild(ta);
+      toast(ok ? okMsg : '복사에 실패했습니다. 직접 드래그해서 복사하세요.');
+    };
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(()=>toast(okMsg), fallback);
+    }else fallback();
+  }
+  $('copyPrompt').addEventListener('click', ()=>{
+    const s = readState(); if(!s.gwa && !s.haeng){ toast('작성 항목을 먼저 고르세요.'); return; }
+    copyText($('promptOut').textContent, '지침을 복사했습니다. 프로젝트 지침 칸에 붙여 넣으세요.');
+  });
+  $('copyForm').addEventListener('click', ()=>copyText($('formOut').textContent, '양식을 복사했습니다.'));
+  $('savePrompt').addEventListener('click', ()=>{
+    const s = readState(); if(!s.gwa && !s.haeng){ toast('작성 항목을 먼저 고르세요.'); return; }
+    const name = '생기부도우미_지침' + (s.subject ? '_' + s.subject.replace(/[\\/:*?"<>|\s]+/g,'') : '') + '.txt';
+    const blob = new Blob([$('promptOut').textContent], {type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  });
+
+  // ---------- 탭 ----------
+  function setTab(mode){
+    formMode = mode;
+    $('tabBlank').classList.toggle('primary', mode==='blank');
+    $('tabSample').classList.toggle('primary', mode==='sample');
+    render();
+  }
+  $('tabBlank').addEventListener('click', ()=>setTab('blank'));
+  $('tabSample').addEventListener('click', ()=>setTab('sample'));
+
+  // ---------- 검사기 ----------
+  const RISKY = ['탁월','최고','완벽','독보적','압도적','천재','최상','누구보다','유일하게','가장 뛰어'];
+  function neisBytes(str){
+    let b = 0;
+    const s = str.replace(/\r\n/g,'\n');
+    for(const ch of s){
+      if(ch.charCodeAt(0) <= 0x7F) b += 1;
+      else b += 3;
+    }
+    return b;
+  }
+  function check(){
+    const kind = document.querySelector('input[name=chk]:checked').value;
+    const lim = MAX[kind];
+    const txt = $('chkText').value;
+    const chars = Array.from(txt.replace(/\r\n/g,'\n')).length;
+    const noSp = Array.from(txt.replace(/\s/g,'')).length;
+    const by = neisBytes(txt);
+    $('cAll').textContent = chars.toLocaleString();
+    $('cNoSp').textContent = noSp.toLocaleString();
+    $('cByte').textContent = by.toLocaleString();
+    const left = lim.by - by;
+    $('cLeft').textContent = left.toLocaleString();
+    const pct = Math.min(100, by / lim.by * 100);
+    const bar = $('cBar'); bar.style.width = pct + '%';
+    const v = $('cVerdict');
+    if(!txt.trim()){
+      v.className='verdict ok'; v.textContent='글을 붙여 넣으면 결과가 표시됩니다.'; bar.style.background='var(--ok)';
+    }else if(by > lim.by){
+      v.className='verdict bad'; v.textContent=(by-lim.by).toLocaleString()+'바이트 초과입니다. 나이스에 입력되지 않습니다.'; bar.style.background='var(--warn)';
+    }else if(pct >= 95){
+      v.className='verdict mid'; v.textContent='상한에 거의 닿았습니다. 나이스 화면에서 한 번 더 확인하세요.'; bar.style.background='var(--mid)';
+    }else{
+      v.className='verdict ok'; v.textContent='상한 이내입니다. (상한의 '+Math.round(pct)+'%)'; bar.style.background='var(--ok)';
+    }
+    const flags = [];
+    if(/\n/.test(txt.trim())) flags.push('줄바꿈이 들어 있습니다. 한 문단으로 정리하는 것을 권장합니다.');
+    const hit = RISKY.filter(w => txt.includes(w));
+    const f = $('cFlags'); f.innerHTML = '';
+    if(hit.length){
+      const p = document.createElement('div');
+      p.append('근거를 확인할 표현: ');
+      hit.forEach(w=>{ const m=document.createElement('mark'); m.textContent=w; p.append(m); });
+      f.append(p);
+    }
+    flags.forEach(x=>{ const d=document.createElement('div'); d.textContent=x; f.append(d); });
+  }
+  $('chkText').addEventListener('input', check);
+  document.querySelectorAll('input[name=chk]').forEach(r=>r.addEventListener('change', check));
+
+  // ---------- 시작 ----------
+  ['itemGwa','itemHaeng','subject','standards','gwaLen','haengLen'].forEach(id=>{
+    $(id).addEventListener('input', render); $(id).addEventListener('change', render);
+  });
+  document.querySelectorAll('input[name=tone], input[name=level]').forEach(r=>r.addEventListener('change', render));
+  load(); render(); check();
+})();
+</script>
+</body>
+</html>
